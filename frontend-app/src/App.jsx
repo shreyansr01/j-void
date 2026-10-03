@@ -134,7 +134,7 @@ function App() {
           </a>
           <span className="status-divider">/</span>
           <a
-            href="https://github.com/ShreyanDev5/j-void"
+            href="https://github.com/shreyansr01/j-void"
             target="_blank"
             rel="noreferrer"
             className="status-link"

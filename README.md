@@ -32,7 +32,7 @@
 ## Getting Started
 
 ```bash
-git clone https://github.com/ShreyanDev5/j-void.git
+git clone https://github.com/shreyansr01/j-void.git
 cd j-void/frontend-app
 npm install
 npm run dev
@@ -44,5 +44,5 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Author
 
-**Shreyan Sardar** · [Portfolio](https://shreyandev.vercel.app) · [GitHub](https://github.com/ShreyanDev5) · [LinkedIn](https://www.linkedin.com/in/shreyansardar/)
+**Shreyan Sardar** · [Portfolio](https://shreyandev.vercel.app) · [GitHub](https://github.com/shreyansr01) · [LinkedIn](https://www.linkedin.com/in/shreyansardar/)
 
