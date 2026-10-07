@@ -44,5 +44,5 @@ Open [http://localhost:5173](http://localhost:5173) in your browser.
 
 ## Author
 
-**Shreyan Sardar** · [Portfolio](https://shreyandev.vercel.app) · [GitHub](https://github.com/shreyansr01) · [LinkedIn](https://www.linkedin.com/in/shreyansardar/)
+**Shreyan Sardar** · [Portfolio](https://shreyansr.vercel.app/) · [GitHub](https://github.com/shreyansr01) · [LinkedIn](https://www.linkedin.com/in/shreyansardar/)
 

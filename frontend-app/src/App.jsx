@@ -111,7 +111,7 @@ function App() {
         </div>
         <div className="status-bar-right">
           <a
-            href="https://shreyandev.vercel.app"
+            href="https://shreyansr.vercel.app/"
             target="_blank"
             rel="noreferrer"
             className="status-link"
