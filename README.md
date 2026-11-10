@@ -8,7 +8,7 @@
 
 ---
 
-![J-Void Interface](frontend-app/public/readme_home_page.png)
+![J-Void Interface](public/readme_home_page.png)
 
 ---
 
@@ -33,7 +33,7 @@
 
 ```bash
 git clone https://github.com/shreyansr01/j-void.git
-cd j-void/frontend-app
+cd j-void
 npm install
 npm run dev
 ```

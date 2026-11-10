@@ -21,6 +21,8 @@ const QuestionSelector = ({
     const [searchTerm, setSearchTerm] = useState("");
     const [expandedCategories, setExpandedCategories] = useState({});
     const dropdownRef = useRef(null);
+    const dropdownMenuRef = useRef(null);
+    const categoriesListRef = useRef(null);
     const inputRef = useRef(null);
 
     const touchStartYRef = useRef(0);
@@ -44,8 +46,7 @@ const QuestionSelector = ({
     const handleTouchStart = (e) => {
         if (window.innerWidth > 576) return;
 
-        const categoriesList = dropdownRef.current?.querySelector(".categories-list");
-        if (categoriesList && categoriesList.scrollTop > 0) {
+        if (categoriesListRef.current && categoriesListRef.current.scrollTop > 0) {
             return;
         }
 
@@ -54,17 +55,14 @@ const QuestionSelector = ({
     };
 
     const handleTouchMove = (e) => {
-        if (!isSwipingRef.current) return;
+        if (!isSwipingRef.current || !dropdownMenuRef.current) return;
 
         const currentY = e.touches[0].clientY;
         const diffY = currentY - touchStartYRef.current;
 
         if (diffY > 0) {
-            const dropdownElement = dropdownRef.current?.querySelector(".selector-dropdown");
-            if (dropdownElement) {
-                dropdownElement.style.transform = `translateY(${diffY}px)`;
-                dropdownElement.style.transition = "none";
-            }
+            dropdownMenuRef.current.style.transform = `translateY(${diffY}px)`;
+            dropdownMenuRef.current.style.transition = "none";
         }
     };
 
@@ -72,7 +70,7 @@ const QuestionSelector = ({
         if (!isSwipingRef.current) return;
         isSwipingRef.current = false;
 
-        const dropdownElement = dropdownRef.current?.querySelector(".selector-dropdown");
+        const dropdownElement = dropdownMenuRef.current;
         if (dropdownElement) {
             const currentY = e.changedTouches[0].clientY;
             const diffY = currentY - touchStartYRef.current;
@@ -94,30 +92,30 @@ const QuestionSelector = ({
 
     const activeQuestionId = propSelectedQuestion?.id || selectedId;
 
-    // Focus input when dropdown opens and auto-expand category of selected problem
+    // Focus input when dropdown opens
     useEffect(() => {
-        if (isOpen) {
-            if (inputRef.current) {
-                inputRef.current.focus();
-            }
-            // Auto-expand the category containing the selected problem
-            if (activeQuestionId) {
+        if (isOpen && inputRef.current) {
+            inputRef.current.focus();
+        }
+    }, [isOpen]);
+
+    const handleToggleOpen = () => {
+        setIsOpen((prevOpen) => {
+            const nextOpen = !prevOpen;
+            if (nextOpen && activeQuestionId) {
                 const categoryWithSelected = roadmapData.find((category) =>
                     category.questions.some((q) => q.id === activeQuestionId),
                 );
-                if (
-                    categoryWithSelected &&
-                    !expandedCategories[categoryWithSelected.id]
-                ) {
+                if (categoryWithSelected) {
                     setExpandedCategories((prev) => ({
                         ...prev,
                         [categoryWithSelected.id]: true,
                     }));
                 }
             }
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isOpen, activeQuestionId]);
+            return nextOpen;
+        });
+    };
 
     // Handle keyboard navigation
     const handleKeyDown = (e) => {
@@ -187,7 +185,7 @@ const QuestionSelector = ({
         >
             <button
                 className={`selector-button ${isOpen ? "open" : ""}`}
-                onClick={() => setIsOpen(!isOpen)}
+                onClick={handleToggleOpen}
                 title="Select a problem"
                 aria-expanded={isOpen}
             >
@@ -265,6 +263,7 @@ const QuestionSelector = ({
 
             {isOpen && (
                 <div
+                    ref={dropdownMenuRef}
                     className="selector-dropdown"
                     onTouchStart={handleTouchStart}
                     onTouchMove={handleTouchMove}
@@ -306,7 +305,7 @@ const QuestionSelector = ({
                         </div>
                     </div>
 
-                    <div className="categories-list">
+                    <div className="categories-list" ref={categoriesListRef}>
                         {selectedQuestion && !searchTerm && (
                             <button
                                 className="clear-problem-btn"

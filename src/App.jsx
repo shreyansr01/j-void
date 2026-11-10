@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import Header from "./components/Header";
 import CodeEditor from "./components/CodeEditor";
 import { generateBoilerplate } from "./data/boilerplateGenerator";
+import { getAllQuestions } from "./data/roadmapData";
 import "./index.css";
 import "./App.css";
 
@@ -21,11 +22,28 @@ function App() {
     return saved || "dark";
   });
 
-  // Selected question state
-  const [selectedQuestion, setSelectedQuestion] = useState(null);
+  // Selected question state with localStorage persistence
+  const [selectedQuestion, setSelectedQuestion] = useState(() => {
+    const savedQuestionId = localStorage.getItem("j-void-active-question");
+    if (savedQuestionId) {
+      const found = getAllQuestions().find((q) => q.id === savedQuestionId);
+      if (found) return found;
+    }
+    return null;
+  });
 
-  // Editor code state
-  const [code, setCode] = useState(DEFAULT_CODE);
+  // Editor code state with localStorage persistence per question
+  const [code, setCode] = useState(() => {
+    const savedQuestionId = localStorage.getItem("j-void-active-question");
+    if (savedQuestionId) {
+      const savedCode = localStorage.getItem(`j-void-code-${savedQuestionId}`);
+      if (savedCode !== null) return savedCode;
+      const found = getAllQuestions().find((q) => q.id === savedQuestionId);
+      if (found) return generateBoilerplate(found.title);
+    }
+    const defaultSaved = localStorage.getItem("j-void-code-default");
+    return defaultSaved !== null ? defaultSaved : DEFAULT_CODE;
+  });
 
   // Reset confirmation modal state
   const [showResetModal, setShowResetModal] = useState(false);
@@ -53,10 +71,29 @@ function App() {
   const handleQuestionSelect = (question) => {
     setSelectedQuestion(question);
     if (question) {
-      setCode(generateBoilerplate(question.title));
+      localStorage.setItem("j-void-active-question", question.id);
+      const savedCode = localStorage.getItem(`j-void-code-${question.id}`);
+      if (savedCode !== null) {
+        setCode(savedCode);
+      } else {
+        const starter = generateBoilerplate(question.title);
+        setCode(starter);
+        localStorage.setItem(`j-void-code-${question.id}`, starter);
+      }
     } else {
-      setCode(DEFAULT_CODE);
+      localStorage.removeItem("j-void-active-question");
+      const savedCode = localStorage.getItem("j-void-code-default");
+      setCode(savedCode !== null ? savedCode : DEFAULT_CODE);
     }
+  };
+
+  // Handle code changes from editor
+  const handleCodeChange = (newCode) => {
+    setCode(newCode);
+    const storageKey = selectedQuestion
+      ? `j-void-code-${selectedQuestion.id}`
+      : "j-void-code-default";
+    localStorage.setItem(storageKey, newCode);
   };
 
   // Handle resetting code to default boilerplate
@@ -66,9 +103,12 @@ function App() {
 
   const handleConfirmReset = () => {
     if (selectedQuestion) {
-      setCode(generateBoilerplate(selectedQuestion.title));
+      const starter = generateBoilerplate(selectedQuestion.title);
+      setCode(starter);
+      localStorage.setItem(`j-void-code-${selectedQuestion.id}`, starter);
     } else {
       setCode(DEFAULT_CODE);
+      localStorage.setItem("j-void-code-default", DEFAULT_CODE);
     }
     setShowResetModal(false);
   };
@@ -76,6 +116,17 @@ function App() {
   const handleCancelReset = () => {
     setShowResetModal(false);
   };
+
+  // Close reset modal on Escape key
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && showResetModal) {
+        setShowResetModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showResetModal]);
 
   return (
     <div className={`app-container theme-${theme}`}>
@@ -90,9 +141,10 @@ function App() {
       <div className="main-content">
         <CodeEditor
           code={code}
-          onChange={(value) => setCode(value)}
+          onChange={handleCodeChange}
           theme={theme}
           onCursorChange={setCursorInfo}
+          problemId={selectedQuestion?.id ?? "default"}
         />
       </div>
 
@@ -158,9 +210,15 @@ function App() {
       </footer>
 
       {showResetModal && (
-        <div className="modal-overlay" onClick={handleCancelReset}>
+        <div
+          className="modal-overlay"
+          onClick={handleCancelReset}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="reset-modal-title"
+        >
           <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <h3>Reset Code</h3>
+            <h3 id="reset-modal-title">Reset Code</h3>
             <p>
               Reset to the starter template? Your current changes will be cleared.
             </p>

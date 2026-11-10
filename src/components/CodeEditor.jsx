@@ -1,7 +1,13 @@
 import React, { useRef, useCallback, useEffect } from "react";
 import Editor from "@monaco-editor/react";
 
-const CodeEditor = ({ code, onChange, theme = "dark", onCursorChange }) => {
+const CodeEditor = ({
+  code,
+  onChange,
+  theme = "dark",
+  onCursorChange,
+  problemId = "default",
+}) => {
   const editorRef = useRef(null);
   const monacoRef = useRef(null);
   const bookmarksRef = useRef(new Set()); // Store bookmarked line numbers
@@ -72,19 +78,17 @@ const CodeEditor = ({ code, onChange, theme = "dark", onCursorChange }) => {
     });
   }, [onCursorChange]);
 
-  // Clean bookmarks when code changes externally (e.g. problem switch or reset)
+  // Clear bookmarks when switching problems
   useEffect(() => {
-    if (editorRef.current && editorRef.current.getValue() !== code) {
-      bookmarksRef.current.clear();
-      if (decorationsRef.current.length > 0) {
-        decorationsRef.current = editorRef.current.deltaDecorations(
-          decorationsRef.current,
-          [],
-        );
-      }
-      notifyCursorChange();
+    bookmarksRef.current.clear();
+    if (decorationsRef.current.length > 0 && editorRef.current) {
+      decorationsRef.current = editorRef.current.deltaDecorations(
+        decorationsRef.current,
+        [],
+      );
     }
-  }, [code, notifyCursorChange]);
+    notifyCursorChange();
+  }, [problemId, notifyCursorChange]);
 
   const updateDecorations = useCallback(() => {
     if (!editorRef.current || !monacoRef.current) return;
