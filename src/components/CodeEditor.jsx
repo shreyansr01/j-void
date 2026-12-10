@@ -5,7 +5,7 @@ const CodeEditor = ({
   code,
   onChange,
   theme = "dark",
-  onCursorChange,
+  onBookmarksChange,
   problemId = "default",
 }) => {
   const editorRef = useRef(null);
@@ -14,6 +14,7 @@ const CodeEditor = ({
   const decorationsRef = useRef([]); // Store bookmark decoration IDs
   const ghostDecorationsRef = useRef([]); // Store ghost decoration IDs
   const lastHoveredLineRef = useRef(null); // Optimize: only update if line changes
+  const lastBookmarksCountRef = useRef(0);
 
   const handleEditorBeforeMount = (monaco) => {
     monaco.editor.defineTheme("jvoid-dark", {
@@ -67,16 +68,12 @@ const CodeEditor = ({
     });
   };
 
-  const notifyCursorChange = useCallback(() => {
-    if (!editorRef.current || !onCursorChange) return;
-    const position = editorRef.current.getPosition() || { lineNumber: 1, column: 1 };
-    onCursorChange({
-      line: position.lineNumber,
-      column: position.column,
-      totalLines: editorRef.current.getModel()?.getLineCount() || 1,
-      bookmarksCount: bookmarksRef.current.size,
-    });
-  }, [onCursorChange]);
+  const notifyBookmarksChange = useCallback(() => {
+    const count = bookmarksRef.current.size;
+    if (count === lastBookmarksCountRef.current) return;
+    lastBookmarksCountRef.current = count;
+    onBookmarksChange?.(count);
+  }, [onBookmarksChange]);
 
   // Clear bookmarks when switching problems
   useEffect(() => {
@@ -87,8 +84,8 @@ const CodeEditor = ({
         [],
       );
     }
-    notifyCursorChange();
-  }, [problemId, notifyCursorChange]);
+    notifyBookmarksChange();
+  }, [problemId, notifyBookmarksChange]);
 
   const updateDecorations = useCallback(() => {
     if (!editorRef.current || !monacoRef.current) return;
@@ -123,28 +120,17 @@ const CodeEditor = ({
       lastHoveredLineRef.current = null;
     }
 
-    notifyCursorChange();
-  }, [notifyCursorChange]);
+    notifyBookmarksChange();
+  }, [notifyBookmarksChange]);
 
   const handleEditorDidMount = useCallback(
     (editor, monaco) => {
       editorRef.current = editor;
       monacoRef.current = monaco;
 
-      // Report initial cursor position
-      notifyCursorChange();
-
-      // Listen to cursor position changes
-      editor.onDidChangeCursorPosition(() => {
-        notifyCursorChange();
-      });
-
       // Synchronize bookmarks with dynamic line additions/deletions
       editor.onDidChangeModelContent(() => {
-        if (!decorationsRef.current.length) {
-          notifyCursorChange();
-          return;
-        }
+        if (!decorationsRef.current.length) return;
         const model = editor.getModel();
         if (!model) return;
 
@@ -166,7 +152,7 @@ const CodeEditor = ({
 
         bookmarksRef.current = updatedBookmarks;
         decorationsRef.current = survivingDecorations;
-        notifyCursorChange();
+        notifyBookmarksChange();
       });
 
       // Prevent default browser Ctrl+S / Cmd+S save prompt
@@ -249,7 +235,7 @@ const CodeEditor = ({
         }
       });
     },
-    [updateDecorations, notifyCursorChange],
+    [updateDecorations, notifyBookmarksChange],
   );
 
   return (

@@ -3,18 +3,13 @@
  * Generates Allman-style Java method signatures based on problem titles
  */
 
-// Problem-specific signature mappings (LeetCode standard signatures)
+// Problem-specific signature mappings (matched to roadmapData.js)
 const signatureMap = {
-  // 1. Arrays & Hashing
+  // 1. Hashmaps / Hashsets
   "Two Sum": {
     returnType: "int[]",
     methodName: "twoSum",
     params: "int[] nums, int target",
-  },
-  "Contains Duplicate": {
-    returnType: "boolean",
-    methodName: "containsDuplicate",
-    params: "int[] nums",
   },
   "Group Anagrams": {
     returnType: "List<List<String>>",
@@ -32,97 +27,16 @@ const signatureMap = {
     params: "int[] nums",
   },
   "LRU Cache": {
-    returnType: "void",
+    isClass: true,
     methodName: "LRUCache",
-    params: "int capacity",
-    isClass: true,
-  },
-  "Product of Array Except Self": {
-    returnType: "int[]",
-    methodName: "productExceptSelf",
-    params: "int[] nums",
   },
 
-  // 2. Stacks & Monotonic
-  "Valid Parentheses": {
-    returnType: "boolean",
-    methodName: "isValid",
-    params: "String s",
-  },
-  "Min Stack": {
-    returnType: "void",
-    methodName: "MinStack",
-    params: "",
-    isClass: true,
-  },
-  "Daily Temperatures": {
-    returnType: "int[]",
-    methodName: "dailyTemperatures",
-    params: "int[] temperatures",
-  },
-
-  // 3. Two Pointers
+  // 2. Two Pointers
   "Valid Palindrome": {
     returnType: "boolean",
     methodName: "isPalindrome",
     params: "String s",
   },
-  "3Sum": {
-    returnType: "List<List<Integer>>",
-    methodName: "threeSum",
-    params: "int[] nums",
-  },
-  "Trapping Rain Water": {
-    returnType: "int",
-    methodName: "trap",
-    params: "int[] height",
-  },
-  "Container With Most Water": {
-    returnType: "int",
-    methodName: "maxArea",
-    params: "int[] height",
-  },
-
-  // 4. Sliding Window
-  "Longest Substring Without Repeating Characters": {
-    returnType: "int",
-    methodName: "lengthOfLongestSubstring",
-    params: "String s",
-  },
-  "Minimum Window Substring": {
-    returnType: "String",
-    methodName: "minWindow",
-    params: "String s, String t",
-  },
-  "Longest Repeating Character Replacement": {
-    returnType: "int",
-    methodName: "characterReplacement",
-    params: "String s, int k",
-  },
-  "Best Time to Buy and Sell Stock": {
-    returnType: "int",
-    methodName: "maxProfit",
-    params: "int[] prices",
-  },
-
-  // 5. Binary Search & Quickselect
-  "Binary Search": {
-    returnType: "int",
-    methodName: "search",
-    params: "int[] nums, int target",
-  },
-  "Search in Rotated Sorted Array": {
-    returnType: "int",
-    methodName: "search",
-    params: "int[] nums, int target",
-  },
-  "Kth Largest Element in an Array": {
-    returnType: "int",
-    methodName: "findKthLargest",
-    params: "int[] nums, int k",
-  },
-
-  // 6. Linked List
   "Reverse Linked List": {
     returnType: "ListNode",
     methodName: "reverseList",
@@ -135,23 +49,95 @@ const signatureMap = {
     params: "ListNode head",
     needsListNode: true,
   },
-  "Remove Nth Node From End of List": {
-    returnType: "ListNode",
-    methodName: "removeNthFromEnd",
-    params: "ListNode head, int n",
-    needsListNode: true,
+  "3Sum": {
+    returnType: "List<List<Integer>>",
+    methodName: "threeSum",
+    params: "int[] nums",
   },
-  "Reorder List": {
-    returnType: "void",
-    methodName: "reorderList",
-    params: "ListNode head",
+  "Container With Most Water": {
+    returnType: "int",
+    methodName: "maxArea",
+    params: "int[] height",
+  },
+  "Merge Intervals": {
+    returnType: "int[][]",
+    methodName: "merge",
+    params: "int[][] intervals",
+  },
+
+  // 3. Sliding Window
+  "Best Time to Buy and Sell Stock": {
+    returnType: "int",
+    methodName: "maxProfit",
+    params: "int[] prices",
+  },
+  "Longest Substring Without Repeating Characters": {
+    returnType: "int",
+    methodName: "lengthOfLongestSubstring",
+    params: "String s",
+  },
+  "Minimum Window Substring": {
+    returnType: "String",
+    methodName: "minWindow",
+    params: "String s, String t",
+  },
+
+  // 4. Modified Binary Search
+  "Binary Search": {
+    returnType: "int",
+    methodName: "search",
+    params: "int[] nums, int target",
+  },
+  "Search in Rotated Sorted Array": {
+    returnType: "int",
+    methodName: "search",
+    params: "int[] nums, int target",
+  },
+
+  // 5. Stack & Prefix Sum
+  "Valid Parentheses": {
+    returnType: "boolean",
+    methodName: "isValid",
+    params: "String s",
+  },
+  "Daily Temperatures": {
+    returnType: "int[]",
+    methodName: "dailyTemperatures",
+    params: "int[] temperatures",
+  },
+  "Product of Array Except Self": {
+    returnType: "int[]",
+    methodName: "productExceptSelf",
+    params: "int[] nums",
+  },
+  "Maximum Subarray": {
+    returnType: "int",
+    methodName: "maxSubArray",
+    params: "int[] nums",
+  },
+
+  // 6. Heap / Priority Queue
+  "Kth Largest Element in an Array": {
+    returnType: "int",
+    methodName: "findKthLargest",
+    params: "int[] nums, int k",
+  },
+  "Task Scheduler": {
+    returnType: "int",
+    methodName: "leastInterval",
+    params: "char[] tasks, int n",
+  },
+  "Merge k Sorted Lists": {
+    returnType: "ListNode",
+    methodName: "mergeKLists",
+    params: "ListNode[] lists",
     needsListNode: true,
   },
 
-  // 7. Trees
-  "Invert Binary Tree": {
-    returnType: "TreeNode",
-    methodName: "invertTree",
+  // 7. BFS / DFS
+  "Binary Tree Level Order Traversal": {
+    returnType: "List<List<Integer>>",
+    methodName: "levelOrder",
     params: "TreeNode root",
     needsTreeNode: true,
   },
@@ -161,56 +147,26 @@ const signatureMap = {
     params: "TreeNode root",
     needsTreeNode: true,
   },
-  "Binary Tree Level Order Traversal": {
-    returnType: "List<List<Integer>>",
-    methodName: "levelOrder",
-    params: "TreeNode root",
-    needsTreeNode: true,
-  },
-  "Construct Binary Tree from Preorder and Inorder Traversal": {
-    returnType: "TreeNode",
-    methodName: "buildTree",
-    params: "int[] preorder, int[] inorder",
-    needsTreeNode: true,
-  },
   "Lowest Common Ancestor of a Binary Tree": {
     returnType: "TreeNode",
     methodName: "lowestCommonAncestor",
     params: "TreeNode root, TreeNode p, TreeNode q",
     needsTreeNode: true,
   },
-
-  // 8. Trie
-  "Implement Trie (Prefix Tree)": {
-    returnType: "void",
-    methodName: "Trie",
-    params: "",
-    isClass: true,
-  },
-
-  // 9. Heap / Priority Queue
-  "Merge k Sorted Lists": {
-    returnType: "ListNode",
-    methodName: "mergeKLists",
-    params: "ListNode[] lists",
-    needsListNode: true,
-  },
-  "Task Scheduler": {
+  "Number of Islands": {
     returnType: "int",
-    methodName: "leastInterval",
-    params: "char[] tasks, int n",
+    methodName: "numIslands",
+    params: "char[][] grid",
   },
-
-  // 10. Backtracking
-  Subsets: {
-    returnType: "List<List<Integer>>",
-    methodName: "subsets",
-    params: "int[] nums",
+  "Course Schedule": {
+    returnType: "boolean",
+    methodName: "canFinish",
+    params: "int numCourses, int[][] prerequisites",
   },
-  Permutations: {
-    returnType: "List<List<Integer>>",
-    methodName: "permute",
-    params: "int[] nums",
+  "Network Delay Time": {
+    returnType: "int",
+    methodName: "networkDelayTime",
+    params: "int[][] times, int n, int k",
   },
   "Combination Sum": {
     returnType: "List<List<Integer>>",
@@ -222,46 +178,8 @@ const signatureMap = {
     methodName: "exist",
     params: "char[][] board, String word",
   },
-  "Generate Parentheses": {
-    returnType: "List<String>",
-    methodName: "generateParenthesis",
-    params: "int n",
-  },
 
-  // 11. Graphs
-  "Number of Islands": {
-    returnType: "int",
-    methodName: "numIslands",
-    params: "char[][] grid",
-  },
-  "Clone Graph": {
-    returnType: "Node",
-    methodName: "cloneGraph",
-    params: "Node node",
-    needsGraphNode: true,
-  },
-  "Course Schedule": {
-    returnType: "boolean",
-    methodName: "canFinish",
-    params: "int numCourses, int[][] prerequisites",
-  },
-  "Rotting Oranges": {
-    returnType: "int",
-    methodName: "orangesRotting",
-    params: "int[][] grid",
-  },
-  "Redundant Connection": {
-    returnType: "int[]",
-    methodName: "findRedundantConnection",
-    params: "int[][] edges",
-  },
-  "Network Delay Time": {
-    returnType: "int",
-    methodName: "networkDelayTime",
-    params: "int[][] times, int n, int k",
-  },
-
-  // 12. Dynamic Programming — 1D
+  // 8. Memoization
   "Climbing Stairs": {
     returnType: "int",
     methodName: "climbStairs",
@@ -282,13 +200,6 @@ const signatureMap = {
     methodName: "lengthOfLIS",
     params: "int[] nums",
   },
-  "Word Break": {
-    returnType: "boolean",
-    methodName: "wordBreak",
-    params: "String s, List<String> wordDict",
-  },
-
-  // 13. Dynamic Programming — 2D
   "Unique Paths": {
     returnType: "int",
     methodName: "uniquePaths",
@@ -298,54 +209,6 @@ const signatureMap = {
     returnType: "int",
     methodName: "longestCommonSubsequence",
     params: "String text1, String text2",
-  },
-
-  // 14. Greedy
-  "Maximum Subarray": {
-    returnType: "int",
-    methodName: "maxSubArray",
-    params: "int[] nums",
-  },
-  "Jump Game": {
-    returnType: "boolean",
-    methodName: "canJump",
-    params: "int[] nums",
-  },
-
-  // 15. Intervals
-  "Insert Interval": {
-    returnType: "int[][]",
-    methodName: "insert",
-    params: "int[][] intervals, int[] newInterval",
-  },
-  "Merge Intervals": {
-    returnType: "int[][]",
-    methodName: "merge",
-    params: "int[][] intervals",
-  },
-
-  // 16. Bit Manipulation
-  "Single Number": {
-    returnType: "int",
-    methodName: "singleNumber",
-    params: "int[] nums",
-  },
-  "Number of 1 Bits": {
-    returnType: "int",
-    methodName: "hammingWeight",
-    params: "int n",
-  },
-  "Counting Bits": {
-    returnType: "int[]",
-    methodName: "countBits",
-    params: "int n",
-  },
-
-  // 17. Math & Geometry
-  "Set Matrix Zeroes": {
-    returnType: "void",
-    methodName: "setZeroes",
-    params: "int[][] matrix",
   },
 };
 
@@ -381,27 +244,9 @@ const treeNodeClass = `/**
 
 `;
 
-const graphNodeClass = `/**
- * Definition for a Node.
- * class Node {
- *     public int val;
- *     public List<Node> neighbors;
- *     public Node() {
- *         val = 0;
- *         neighbors = new ArrayList<Node>();
- *     }
- *     public Node(int _val) {
- *         val = _val;
- *         neighbors = new ArrayList<Node>();
- *     }
- *     public Node(int _val, ArrayList<Node> _neighbors) {
- *         val = _val;
- *         neighbors = _neighbors;
- *     }
- * }
- */
-
-`;
+const classBoilerplates = {
+  "LRU Cache": `class LRUCache \n{\n    public LRUCache(int capacity) \n    {\n        \n    }\n    \n    public int get(int key) \n    {\n        \n    }\n    \n    public void put(int key, int value) \n    {\n        \n    }\n}\n`,
+};
 
 /**
  * Generates Java boilerplate code in Allman brace style for a given problem
@@ -427,47 +272,21 @@ export const generateBoilerplate = (title) => {
   }
 
   let prefix = "";
+  if (signature.needsListNode) prefix += listNodeClass;
+  if (signature.needsTreeNode) prefix += treeNodeClass;
 
-  // Add helper class definitions if needed
-  if (signature.needsListNode) {
-    prefix += listNodeClass;
-  }
-  if (signature.needsTreeNode) {
-    prefix += treeNodeClass;
-  }
-  if (signature.needsGraphNode) {
-    prefix += graphNodeClass;
-  }
-
-  // Handle special class-based problems
   if (signature.isClass) {
-    return prefix + generateClassBoilerplate(title, signature);
+    return (
+      prefix +
+      (classBoilerplates[title] ??
+        `class ${signature.methodName} \n{\n    public ${signature.methodName}() \n    {\n        \n    }\n}\n`)
+    );
   }
 
-  // Standard method boilerplate
   return (
     prefix +
     `class Solution \n{\n    public ${signature.returnType} ${signature.methodName}(${signature.params}) \n    {\n        \n    }\n}\n`
   );
-};
-
-/**
- * Generates boilerplate for class-based problems (like MinStack, Trie, etc.)
- */
-const generateClassBoilerplate = (title, signature) => {
-  switch (title) {
-    case "Min Stack":
-      return `class MinStack \n{\n    public MinStack() \n    {\n        \n    }\n    \n    public void push(int val) \n    {\n        \n    }\n    \n    public void pop() \n    {\n        \n    }\n    \n    public int top() \n    {\n        \n    }\n    \n    public int getMin() \n    {\n        \n    }\n}\n`;
-
-    case "LRU Cache":
-      return `class LRUCache \n{\n    public LRUCache(int capacity) \n    {\n        \n    }\n    \n    public int get(int key) \n    {\n        \n    }\n    \n    public void put(int key, int value) \n    {\n        \n    }\n}\n`;
-
-    case "Implement Trie (Prefix Tree)":
-      return `class Trie \n{\n    public Trie() \n    {\n        \n    }\n    \n    public void insert(String word) \n    {\n        \n    }\n    \n    public boolean search(String word) \n    {\n        \n    }\n    \n    public boolean startsWith(String prefix) \n    {\n        \n    }\n}\n`;
-
-    default:
-      return `class ${signature.methodName} \n{\n    public ${signature.methodName}() \n    {\n        \n    }\n}\n`;
-  }
 };
 
 export default generateBoilerplate;

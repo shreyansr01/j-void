@@ -273,13 +273,13 @@ export const roadmapData = [
   },
 ];
 
+const allQuestions = roadmapData.flatMap((category) =>
+  category.questions.map((q) => ({
+    ...q,
+    category: category.title,
+    categoryId: category.id,
+  })),
+);
+
 // Get all questions as a flat array
-export const getAllQuestions = () => {
-  return roadmapData.flatMap((category) =>
-    category.questions.map((q) => ({
-      ...q,
-      category: category.title,
-      categoryId: category.id,
-    })),
-  );
-};
+export const getAllQuestions = () => allQuestions;

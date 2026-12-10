@@ -3,7 +3,6 @@ import Header from "./components/Header";
 import CodeEditor from "./components/CodeEditor";
 import { generateBoilerplate } from "./data/boilerplateGenerator";
 import { getAllQuestions } from "./data/roadmapData";
-import "./index.css";
 import "./App.css";
 
 // Default code when no problem is selected
@@ -15,6 +14,28 @@ const DEFAULT_CODE = `public class Main
     }
 }`;
 
+const getCodeStorageKey = (questionId) =>
+  questionId ? `j-void-code-${questionId}` : "j-void-code-default";
+
+const getInitialSession = () => {
+  const savedQuestionId = localStorage.getItem("j-void-active-question");
+  if (savedQuestionId) {
+    const found = getAllQuestions().find((q) => q.id === savedQuestionId);
+    if (found) {
+      const savedCode = localStorage.getItem(getCodeStorageKey(found.id));
+      return {
+        question: found,
+        code: savedCode !== null ? savedCode : generateBoilerplate(found.title),
+      };
+    }
+  }
+  const defaultSaved = localStorage.getItem(getCodeStorageKey(null));
+  return {
+    question: null,
+    code: defaultSaved !== null ? defaultSaved : DEFAULT_CODE,
+  };
+};
+
 function App() {
   // Theme state with localStorage persistence
   const [theme, setTheme] = useState(() => {
@@ -22,39 +43,15 @@ function App() {
     return saved || "dark";
   });
 
-  // Selected question state with localStorage persistence
-  const [selectedQuestion, setSelectedQuestion] = useState(() => {
-    const savedQuestionId = localStorage.getItem("j-void-active-question");
-    if (savedQuestionId) {
-      const found = getAllQuestions().find((q) => q.id === savedQuestionId);
-      if (found) return found;
-    }
-    return null;
-  });
-
-  // Editor code state with localStorage persistence per question
-  const [code, setCode] = useState(() => {
-    const savedQuestionId = localStorage.getItem("j-void-active-question");
-    if (savedQuestionId) {
-      const savedCode = localStorage.getItem(`j-void-code-${savedQuestionId}`);
-      if (savedCode !== null) return savedCode;
-      const found = getAllQuestions().find((q) => q.id === savedQuestionId);
-      if (found) return generateBoilerplate(found.title);
-    }
-    const defaultSaved = localStorage.getItem("j-void-code-default");
-    return defaultSaved !== null ? defaultSaved : DEFAULT_CODE;
-  });
+  // Active problem and editor code state with localStorage persistence
+  const [session, setSession] = useState(getInitialSession);
+  const { question: selectedQuestion, code } = session;
 
   // Reset confirmation modal state
   const [showResetModal, setShowResetModal] = useState(false);
 
-  // Cursor & document stats for status bar
-  const [cursorInfo, setCursorInfo] = useState({
-    line: 1,
-    column: 1,
-    totalLines: 8,
-    bookmarksCount: 0,
-  });
+  // Bookmark count for status bar
+  const [bookmarksCount, setBookmarksCount] = useState(0);
 
   // Apply theme to document
   useEffect(() => {
@@ -69,31 +66,30 @@ function App() {
 
   // Handle question selection
   const handleQuestionSelect = (question) => {
-    setSelectedQuestion(question);
     if (question) {
       localStorage.setItem("j-void-active-question", question.id);
-      const savedCode = localStorage.getItem(`j-void-code-${question.id}`);
-      if (savedCode !== null) {
-        setCode(savedCode);
-      } else {
-        const starter = generateBoilerplate(question.title);
-        setCode(starter);
-        localStorage.setItem(`j-void-code-${question.id}`, starter);
+      const storageKey = getCodeStorageKey(question.id);
+      const savedCode = localStorage.getItem(storageKey);
+      const nextCode =
+        savedCode !== null ? savedCode : generateBoilerplate(question.title);
+      if (savedCode === null) {
+        localStorage.setItem(storageKey, nextCode);
       }
+      setSession({ question, code: nextCode });
     } else {
       localStorage.removeItem("j-void-active-question");
-      const savedCode = localStorage.getItem("j-void-code-default");
-      setCode(savedCode !== null ? savedCode : DEFAULT_CODE);
+      const savedCode = localStorage.getItem(getCodeStorageKey(null));
+      setSession({
+        question: null,
+        code: savedCode !== null ? savedCode : DEFAULT_CODE,
+      });
     }
   };
 
   // Handle code changes from editor
   const handleCodeChange = (newCode) => {
-    setCode(newCode);
-    const storageKey = selectedQuestion
-      ? `j-void-code-${selectedQuestion.id}`
-      : "j-void-code-default";
-    localStorage.setItem(storageKey, newCode);
+    localStorage.setItem(getCodeStorageKey(selectedQuestion?.id), newCode);
+    setSession((prev) => ({ ...prev, code: newCode }));
   };
 
   // Handle resetting code to default boilerplate
@@ -102,14 +98,11 @@ function App() {
   };
 
   const handleConfirmReset = () => {
-    if (selectedQuestion) {
-      const starter = generateBoilerplate(selectedQuestion.title);
-      setCode(starter);
-      localStorage.setItem(`j-void-code-${selectedQuestion.id}`, starter);
-    } else {
-      setCode(DEFAULT_CODE);
-      localStorage.setItem("j-void-code-default", DEFAULT_CODE);
-    }
+    const nextCode = selectedQuestion
+      ? generateBoilerplate(selectedQuestion.title)
+      : DEFAULT_CODE;
+    localStorage.setItem(getCodeStorageKey(selectedQuestion?.id), nextCode);
+    setSession((prev) => ({ ...prev, code: nextCode }));
     setShowResetModal(false);
   };
 
@@ -129,7 +122,7 @@ function App() {
   }, [showResetModal]);
 
   return (
-    <div className={`app-container theme-${theme}`}>
+    <div className="app-container">
       <Header
         selectedQuestion={selectedQuestion}
         onQuestionSelect={handleQuestionSelect}
@@ -143,7 +136,7 @@ function App() {
           code={code}
           onChange={handleCodeChange}
           theme={theme}
-          onCursorChange={setCursorInfo}
+          onBookmarksChange={setBookmarksCount}
           problemId={selectedQuestion?.id ?? "default"}
         />
       </div>
@@ -153,11 +146,10 @@ function App() {
           <span className="footer-project">J-Void</span>
           <span className="footer-dot">·</span>
           <span className="footer-desc">Distraction-free Java practice</span>
-          {cursorInfo.bookmarksCount > 0 && (
+          {bookmarksCount > 0 && (
             <span className="status-item status-bookmark">
               <span className="bookmark-status-dot" />
-              {cursorInfo.bookmarksCount}{" "}
-              {cursorInfo.bookmarksCount === 1 ? "bookmark" : "bookmarks"}
+              {bookmarksCount} {bookmarksCount === 1 ? "bookmark" : "bookmarks"}
             </span>
           )}
         </div>

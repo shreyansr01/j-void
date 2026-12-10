@@ -13,6 +13,7 @@ const Header = ({
   const [copied, setCopied] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
   const helpRef = useRef(null);
+  const copyTimeoutRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -25,6 +26,7 @@ const Header = ({
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
+      clearTimeout(copyTimeoutRef.current);
     };
   }, []);
 
@@ -32,7 +34,8 @@ const Header = ({
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      clearTimeout(copyTimeoutRef.current);
+      copyTimeoutRef.current = setTimeout(() => setCopied(false), 1500);
     } catch (err) {
       console.error("Failed to copy:", err);
     }

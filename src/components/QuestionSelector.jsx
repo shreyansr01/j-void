@@ -1,22 +1,19 @@
-import React, { useState, useRef, useEffect } from "react";
-import { roadmapData, getAllQuestions } from "../data/roadmapData";
+import React, { useState, useRef, useEffect, useMemo } from "react";
+import { roadmapData } from "../data/roadmapData";
 
 // Difficulty sort order: Easy < Medium < Hard
 const DIFFICULTY_ORDER = { Easy: 0, Medium: 1, Hard: 2 };
 
-const sortByDifficulty = (questions) => {
-    return [...questions].sort(
+const SORTED_CATEGORIES = roadmapData.map((category) => ({
+    ...category,
+    questions: [...category.questions].sort(
         (a, b) =>
             (DIFFICULTY_ORDER[a.difficulty] ?? 99) -
             (DIFFICULTY_ORDER[b.difficulty] ?? 99),
-    );
-};
+    ),
+}));
 
-const QuestionSelector = ({
-    onSelect,
-    selectedId,
-    selectedQuestion: propSelectedQuestion,
-}) => {
+const QuestionSelector = ({ onSelect, selectedQuestion }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [expandedCategories, setExpandedCategories] = useState({});
@@ -90,7 +87,7 @@ const QuestionSelector = ({
         }
     };
 
-    const activeQuestionId = propSelectedQuestion?.id || selectedId;
+    const activeQuestionId = selectedQuestion?.id;
 
     // Focus input when dropdown opens
     useEffect(() => {
@@ -103,7 +100,7 @@ const QuestionSelector = ({
         setIsOpen((prevOpen) => {
             const nextOpen = !prevOpen;
             if (nextOpen && activeQuestionId) {
-                const categoryWithSelected = roadmapData.find((category) =>
+                const categoryWithSelected = SORTED_CATEGORIES.find((category) =>
                     category.questions.some((q) => q.id === activeQuestionId),
                 );
                 if (categoryWithSelected) {
@@ -137,32 +134,20 @@ const QuestionSelector = ({
         setSearchTerm("");
     };
 
-    // Filter questions based on search term and sort by difficulty
-    const getFilteredCategories = () => {
-        if (!searchTerm.trim()) {
-            return roadmapData.map((category) => ({
-                ...category,
-                questions: sortByDifficulty(category.questions),
-            }));
-        }
+    // Filter pre-sorted questions based on search term
+    const filteredCategories = useMemo(() => {
+        const term = searchTerm.trim().toLowerCase();
+        if (!term) return SORTED_CATEGORIES;
 
-        const term = searchTerm.toLowerCase();
-        return roadmapData
+        return SORTED_CATEGORIES
             .map((category) => ({
                 ...category,
-                questions: sortByDifficulty(
-                    category.questions.filter((q) =>
-                        q.title.toLowerCase().includes(term),
-                    ),
+                questions: category.questions.filter((q) =>
+                    q.title.toLowerCase().includes(term),
                 ),
             }))
             .filter((category) => category.questions.length > 0);
-    };
-
-    const filteredCategories = getFilteredCategories();
-    const allQuestions = getAllQuestions();
-    const selectedQuestion =
-        propSelectedQuestion || allQuestions.find((q) => q.id === activeQuestionId);
+    }, [searchTerm]);
 
     const getDifficultyClass = (difficulty) => {
         switch (difficulty) {
