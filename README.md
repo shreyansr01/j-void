@@ -1,9 +1,8 @@
 # J-Void
 
-> Distraction-free in-browser Java editor for practicing 37 curated DSA problems across 8 patterns, paired with Shreyan's Arc.
+> Distraction-free in-browser Java editor for practicing 37 curated DSA problems across 8 patterns, paired with [Shreyan's Arc](https://shreyans-arc.vercel.app/).
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-j--void.vercel.app-blue?style=flat-square)](https://j-void.vercel.app/)
-[![Companion App](https://img.shields.io/badge/Companion_App-Shreyan's_Arc-purple?style=flat-square)](https://shreyans-arc.vercel.app/)
+[![Live](https://img.shields.io/badge/Live-j--void.vercel.app-blue?style=flat-square)](https://j-void.vercel.app/)
 
 ![J-Void Interface](public/readme_home_page.png)
 
